@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentýnský Quiz pro Wolfyho 💜</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --turquoise: #06D6A0;
+            --purple: #9D4EDD;
+            --dark-purple: #7209B7;
+            --light-purple: #C77DFF;
+            --white: #FFFFFF;
+            --off-white: #F8F9FA;
+            --text-dark: #2D1B4E;
+            --shadow: rgba(157, 78, 221, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, var(--turquoise) 0%, var(--purple) 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Animated background pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(6, 214, 160, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(157, 78, 221, 0.1) 0%, transparent 50%);
+            animation: float 20s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-20px) scale(1.05); }
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 30px;
+            padding: 50px 40px;
+            box-shadow: 
+                0 20px 60px var(--shadow),
+                0 0 0 1px rgba(255, 255, 255, 0.5);
+            margin: 20px 0;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--turquoise), var(--purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .intro-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .start-btn, .next-btn, .buy-btn {
+            width: 100%;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--white);
+            background: linear-gradient(135deg, var(--turquoise), var(--purple));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px var(--shadow);
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .start-btn:hover, .next-btn:hover, .buy-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px var(--shadow);
+        }
+
+        .start-btn:active, .next-btn:active, .buy-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--purple);
+            margin-bottom: 30px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.1), rgba(157, 78, 221, 0.1));
+            border-radius: 20px;
+        }
+
+        .question-number {
+            font-size: 0.9rem;
+            color: var(--turquoise);
+            font-weight: 600;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 30px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            padding: 20px 25px;
+            background: var(--off-white);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(6, 214, 160, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .option:hover {
+            border-color: var(--turquoise);
+            background: rgba(6, 214, 160, 0.05);
+            transform: translateX(5px);
+        }
+
+        .option:hover::before {
+            left: 100%;
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, var(--turquoise), var(--purple));
+            color: var(--white);
+            border-color: var(--purple);
+            transform: scale(1.02);
+        }
+
+        .option.correct {
+            background: linear-gradient(135deg, #06D6A0, #05B584);
+            color: var(--white);
+            border-color: #05B584;
+            animation: pulse 0.5s ease;
+        }
+
+        .option.wrong {
+            background: linear-gradient(135deg, #EF476F, #D63951);
+            color: var(--white);
+            border-color: #D63951;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: 600;
+            text-align: center;
+            animation: slideUp 0.3s ease;
+        }
+
+        .feedback.correct {
+            background: rgba(6, 214, 160, 0.1);
+            color: #05B584;
+        }
+
+        .feedback.wrong {
+            background: rgba(239, 71, 111, 0.1);
+            color: #D63951;
+        }
+
+        .next-btn {
+            margin-top: 25px;
+        }
+
+        .shop-item {
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.05), rgba(157, 78, 221, 0.05));
+            padding: 25px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .shop-item:hover {
+            border-color: var(--turquoise);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .shop-item-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--purple);
+            margin-bottom: 10px;
+        }
+
+        .shop-item-price {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--turquoise);
+            margin-bottom: 15px;
+        }
+
+        .shop-item.bought {
+            opacity: 0.6;
+            border-color: #ccc;
+        }
+
+        .shop-item.bought .buy-btn {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .final-message {
+            text-align: center;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-dark);
+            margin: 30px 0;
+            padding: 30px;
+            background: linear-gradient(135deg, rgba(6, 214, 160, 0.1), rgba(157, 78, 221, 0.1));
+            border-radius: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+
+            .card {
+                padding: 30px 25px;
+            }
+
+            .intro-text {
+                font-size: 1rem;
+            }
+
+            .question-text {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+    <div class="container">
+        <!-- Welcome Screen -->
+        <div id="welcome-screen" class="card">
+            <h1>💜 Pro Wolfyho 💜</h1>
+            <p class="intro-text">
+                Wolfy, ikdyž se poslední dobou spolu moc nevidáme, tak tě mám fakt moc moc rád a nechci tě ztratit. Jsi jeden z mála lidí, co mě bere takového, jaký jsem, a moc si toho vážím. Vím, že to není úplně perfektní valentýnský dárek, ale i tak mi to dalo dost práce a čas to vůbec zrealizovat. No a teď pojďme zjistit, jak moc dobře mě a situace, ve kterých jsme spolu byli, znáš.
+            </p>
+            <button class="start-btn" onclick="startQuiz()">Začít Quiz 🎯</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="card hidden">
+            <div class="score-display">
+                Skóre: <span id="score">0</span> bodů
+            </div>
+            <div class="question-number">Otázka <span id="question-num">1</span> z 20</div>
+            <div class="question-text" id="question-text"></div>
+            <div class="options" id="options"></div>
+            <div id="feedback" class="feedback hidden"></div>
+            <button class="next-btn hidden" id="next-btn" onclick="nextQuestion()">Další otázka →</button>
+        </div>
+
+        <!-- Shop Screen -->
+        <div id="shop-screen" class="card hidden">
+            <h1>🎁 Obchůdek s odměnami 🎁</h1>
+            <div class="score-display">
+                Máš <span id="final-score">0</span> bodů
+            </div>
+            <div id="shop-items"></div>
+            <div class="final-message" id="final-message"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Kde jsme se poznali?",
+                options: ["Discord", "VRChat", "Roblox", "Minecraft", "Instagram"],
+                correct: 1
+            },
+            {
+                question: "Jak dlouho jsem hrál fotbal kdyz jsem byl malí?",
+                options: ["5 let", "6 let", "7 let", "8 let", "9 let"],
+                correct: 2
+            },
+            {
+                question: "Jaké číslo sedadel jsme měli v kině ty a já?",
+                options: ["10 a 11", "11 a 12", "12 a 11", "13 a 14", "9 a 10"],
+                correct: 2
+            },
+            {
+                question: "Čeho jsem se prvního napil na hotelu na HO když si za mnou přišel?",
+                options: ["Monster", "Zelená", "Voda", "Minerálka", "Jack Daniels"],
+                correct: 1
+            },
+            {
+                question: "Jakou druhou sónu bych chtěl? (není to z VRC)",
+                options: ["Jelene", "Vlka", "Draka", "Husky", "Normální Liška"],
+                correct: 0
+            },
+            {
+                question: "Na jaké instanci jsme se poprvé poznali? (ve VRC)",
+                options: ["The Black Cat", "Guess the Price", "Pool parlor", "Murder 2", "Mansion Lake House"],
+                correct: 1
+            },
+            {
+                question: "Jakou věc nejčastěji vařím?",
+                options: ["Těstoviny z omáčkou", "Omáčka z ryží", "Těstovinový Salát", "Polévky", "Nevařím ale peču"],
+                correct: 0
+            },
+            {
+                question: "Co mi na tobě vadí?",
+                options: ["Nevěnuješ se mi", "Pomalu mi odepisuješ", "Časté použivání Narda", "Vyhýbaní se odpovědí", "Že neumíš rotatit v rocket leaugu"],
+                correct: 1
+            },
+            {
+                question: "Co na tobě mám rád?",
+                options: ["Uplně všechno", "Tvůj roztomilý vzhled", "Tvojí upřímnost", "Tvůj Humor", "Náš společný hate k loonelymu"],
+                correct: 2
+            },
+            {
+                question: "Na jaký díl Stranger Things jsme se spolu podívali IRL?",
+                options: ["S1 E4", "S2 E3", "S2 E4", "S3 E1", "S4 E1"],
+                correct: 2
+            },
+            {
+                question: "V jaký hře jsem byl top 30 v Česku?",
+                options: ["Osu", "Osu mania", "RoBeats", "Osu catch", "Sound Space"],
+                correct: 1
+            },
+            {
+                question: "U jaké hry chytám největší nervy?",
+                options: ["Valorant", "Rocket League", "OverWatch 2", "Counter Strike 2", "Osu"],
+                correct: 3
+            },
+            {
+                question: "Na jaký hudební nástroj jsem hrál 5 let?",
+                options: ["Kytara", "Klavír", "Housle", "Bicí", "Flétna"],
+                correct: 2
+            },
+            {
+                question: "Jaké je moje nejoblíbenější jídlo?",
+                options: ["Pizza", "Burger", "Těstoviny", "Sushi", "Steak"],
+                correct: 3
+            },
+            {
+                question: "Jakou barvu očí mám?",
+                options: ["Modré", "Hnědé", "Zelené", "Zelenomodré", "Modrohnědé"],
+                correct: 2
+            },
+            {
+                question: "Jak dlouho jsme čekal v Praze na Vendu?",
+                options: ["1 hodinu", "2 hodiny", "3 hodiny", "30 minut", "4 hodiny"],
+                correct: 1
+            },
+            {
+                question: "S čím nejčastěji spím v posteli?",
+                options: ["Z dvouma dekama", "S plyšákem", "Z douvma polštářama", "Z kocourem", "Sám :c"],
+                correct: 0
+            },
+            {
+                question: "Jaké roční období mám nejradši?",
+                options: ["Jaro", "Léto", "Podzim", "Zima", "Všechny stejně"],
+                correct: 1
+            },
+            {
+                question: "Jaký alkohol bych dokázal pít každý den?",
+                options: ["Vodka", "Rum", "Malibu", "Whiskey", "Gin"],
+                correct: 2
+            },
+            {
+                question: "Jsi můj?",
+                options: ["Ano", "Ano", "Ano", "Ano", "Ano"],
+                correct: -1 // Special: all answers are correct
+            }
+        ];
+
+        const rewards = [
+            { title: "Koupím ti cokoliv do 500 Kč", price: 75, id: 1 },
+            { title: "Uvařím ti cokoliv co budeš chtít (když budu mít možnost)", price: 50, id: 2 },
+            { title: "Sejdeme se a pomazlím se s tebou, ať se ti to líbí nebo ne", price: 40, id: 3 },
+            { title: "Koupím ti cokoliv do 100 Kč", price: 25, id: 4 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let answeredQuestions = 0;
+        let boughtRewards = [];
+
+        function startQuiz() {
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+            createHearts();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('question-num').textContent = currentQuestion + 1;
+            document.getElementById('question-text').textContent = q.question;
+            document.getElementById('score').textContent = score;
+            
+            const optionsDiv = document.getElementById('options');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+                optionDiv.onclick = () => selectAnswer(index);
+                optionsDiv.appendChild(optionDiv);
+            });
+
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(index) {
+            if (selectedAnswer !== null) return; // Already answered
+            
+            selectedAnswer = index;
+            const q = questions[currentQuestion];
+            const isCorrect = q.correct === -1 || index === q.correct; // Question 20 is always correct
+            
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                if (i === index) {
+                    opt.classList.add(isCorrect ? 'correct' : 'wrong');
+                }
+                if (q.correct !== -1 && i === q.correct && !isCorrect) {
+                    opt.classList.add('correct');
+                }
+            });
+
+            if (isCorrect) {
+                score += 5;
+                showFeedback('Správně! +5 bodů 🎉', 'correct');
+            } else {
+                score = Math.max(0, score - 3);
+                showFeedback('Špatně! -3 body 😢', 'wrong');
+            }
+
+            document.getElementById('score').textContent = score;
+            document.getElementById('next-btn').classList.remove('hidden');
+            answeredQuestions++;
+        }
+
+        function showFeedback(message, type) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback ${type}`;
+            feedback.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showShop();
+            }
+        }
+
+        function showShop() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('shop-screen').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+            
+            const shopDiv = document.getElementById('shop-items');
+            shopDiv.innerHTML = '';
+            
+            rewards.forEach(reward => {
+                const item = document.createElement('div');
+                item.className = 'shop-item';
+                item.innerHTML = `
+                    <div class="shop-item-title">${reward.title}</div>
+                    <div class="shop-item-price">${reward.price} bodů</div>
+                    <button class="buy-btn" onclick="buyReward(${reward.id}, ${reward.price})">
+                        Koupit 🎁
+                    </button>
+                `;
+                shopDiv.appendChild(item);
+            });
+
+            updateFinalMessage();
+        }
+
+        function buyReward(id, price) {
+            if (boughtRewards.includes(id)) {
+                alert('Tuhle odměnu už máš!');
+                return;
+            }
+
+            if (score < price) {
+                alert('Nemáš dost bodů!');
+                return;
+            }
+
+            score -= price;
+            boughtRewards.push(id);
+            document.getElementById('final-score').textContent = score;
+
+            const shopItems = document.querySelectorAll('.shop-item');
+            shopItems.forEach((item, index) => {
+                if (rewards[index].id === id) {
+                    item.classList.add('bought');
+                    item.querySelector('.buy-btn').textContent = '✓ Koupeno';
+                    item.querySelector('.buy-btn').disabled = true;
+                }
+            });
+
+            updateFinalMessage();
+            createHearts();
+        }
+
+        function updateFinalMessage() {
+            let message = '';
+            if (boughtRewards.length === 0) {
+                message = 'Vyber si nějakou odměnu! 💝';
+            } else if (boughtRewards.length === rewards.length) {
+                message = 'Wow! Koupil sis všechny odměny! Jsi úžasný! 💜🎉';
+            } else {
+                message = `Máš ${boughtRewards.length} ${boughtRewards.length === 1 ? 'odměnu' : 'odměny'}! Můžeš si vybrat ještě víc! 💝`;
+            }
+            document.getElementById('final-message').textContent = message;
+        }
+
+        function createHearts() {
+            const heartsContainer = document.getElementById('hearts');
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.textContent = '💜';
+                    heart.style.position = 'fixed';
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.top = '100%';
+                    heart.style.fontSize = (Math.random() * 20 + 20) + 'px';
+                    heart.style.animation = `float-up ${3 + Math.random() * 2}s ease-in forwards`;
+                    heart.style.opacity = '0.8';
+                    heartsContainer.appendChild(heart);
+
+                    setTimeout(() => heart.remove(), 5000);
+                }, i * 100);
+            }
+        }
+
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float-up {
+                to {
+                    transform: translateY(-120vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
